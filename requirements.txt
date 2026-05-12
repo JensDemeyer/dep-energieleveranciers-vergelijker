@@ -1,0 +1,14 @@
+beautifulsoup4
+pandas
+numpy
+requests
+pdfplumber
+pyodbc
+sshtunnel 
+python-dotenv
+PyMuPDF
+flask
+sqlalchemy
+flask_sqlalchemy
+scikit-learn
+flask-swagger-ui

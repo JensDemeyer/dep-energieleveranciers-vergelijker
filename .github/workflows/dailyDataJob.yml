@@ -1,0 +1,39 @@
+name: Daily Data Job
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs every hour
+  workflow_dispatch:
+
+jobs:
+  run-script:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Tarif Card Script
+        run: python automatisatie/tarifCardAuto.py
+
+      - name: Run weerdataAuto.py
+        run: python automatisatie/weerdataAuto.py
+
+      - name: Commit and Push Changes
+        run: |
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519_github
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
+          git add .
+          git commit -m "Automated update from GitHub Actions" || exit 0
+          git push origin main

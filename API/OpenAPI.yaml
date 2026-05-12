@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: Digitale Meter Web API
+  description: Een Web API voor het ontsluiten van gegevens uit een Data Warehouse
+    over energieverbruik, zonuren en Belpex-prijzen.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+    description: Lokale server
+paths:
+  "/verbruik-injectie/{eanid}/{yyyymm}":
+    get:
+      summary: Haal totale verbruik en injectie op voor een maand
+      description: Geeft het totale verbruik en injectie in kWh voor een specifieke
+        EANID en maand.
+      parameters:
+        - name: eanid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: De EANID van de gebruiker
+        - name: yyyymm
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{6}$
+          description: De maand in formaat YYYYMM (bijv. 202205)
+      responses:
+        "200":
+          description: Succesvol resultaat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verbruik_kWh:
+                    type: number
+                    description: Totaal verbruik in kWh
+                  injectie_kWh:
+                    type: number
+                    description: Totale injectie in kWh
+        "400":
+          description: Ongeldige invoer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "404":
+          description: Geen data gevonden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "500":
+          description: Serverfout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+  "/zonuren/{station_id}":
+    get:
+      summary: Haal gemiddelde zonuren op voor de afgelopen 31 dagen
+      description: Geeft het gemiddelde aantal zonuren per dag voor een specifiek
+        meetstation over de afgelopen 31 dagen.
+      parameters:
+        - name: station_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID van het meetstation
+      responses:
+        "200":
+          description: Succesvol resultaat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gemiddeld_zonuren_per_dag:
+                    type: number
+                    description: Gemiddeld aantal zonuren per dag
+        "404":
+          description: Geen data gevonden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "500":
+          description: Serverfout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+      /belpex: null
+    put:
+      summary: Voeg of update een Belpex-waarde
+      description: Voegt een nieuwe Belpex-waarde toe of werkt een bestaande waarde
+        bij voor een specifiek tijdstip.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                timestamp:
+                  type: string
+                  format: date-time
+                  description: Tijdstip in ISO-formaat (YYYY-MM-DDTHH:MM:SS, bijv.
+                    2025-05-07T14:30:00).
+                date:
+                  type: string
+                  format: date
+                  description: Datum in formaat YYYY-MM-DD (optioneel als timestamp wordt
+                    gebruikt)
+                time:
+                  type: string
+                  description: Tijd in formaat HH:MM:SS (optioneel als timestamp wordt gebruikt)
+                price:
+                  type: number
+                  description: De prijswaarde
+                price_type:
+                  type: string
+                  enum:
+                    - BelpexPrice
+                    - Belpex_RLP_MPrice
+                  description: Type prijs
+              required:
+                - price
+                - price_type
+      responses:
+        "200":
+          description: Succesvol toegevoegd of bijgewerkt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "400":
+          description: Ongeldige invoer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        "500":
+          description: Serverfout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
